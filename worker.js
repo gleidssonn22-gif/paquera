@@ -21,8 +21,6 @@ export default {
     if (url.pathname === "/api/push/key") return new Response(JSON.stringify({ key: env.VAPID_PUBLIC_KEY }), { headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" } });
     if (url.pathname === "/api/push/test") { const t = (request.headers.get("Authorization") || "").replace("Bearer ", ""); const uid = await verifyToken(t, env); if (!uid) return new Response("401", { status: 401 }); await sendPushNotification(env, { user_id: uid, title: "Teste", body: "Push funcionando!" }); return new Response(JSON.stringify({ success: true }), { headers: { "Content-Type": "application/json" } }); }
 
-    if (url.pathname === "/api/push/key") return new Response(JSON.stringify({ key: env.VAPID_PUBLIC_KEY }), { headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" } });
-    if (url.pathname === "/api/push/test") { const t = (request.headers.get("Authorization") || "").replace("Bearer ", ""); const uid = await verifyToken(t, env); if (!uid) return new Response("401", { status: 401 }); await sendPushNotification(env, { user_id: uid, title: "Teste", body: "Push funcionando!" }); return new Response(JSON.stringify({ success: true }), { headers: { "Content-Type": "application/json" } }); }
 
     if (url.pathname.startsWith("/api/photo/")) return await handlePhoto(request, env, url.pathname.replace("/api/photo/", ""));
     if (request.method === "OPTIONS") return new Response(null, { headers: CORS });
