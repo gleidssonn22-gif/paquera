@@ -19,3 +19,30 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* CLS: fallback de fonte com métricas de Poppins (reduz layout shift) */
 @font-face{font-family:'Poppins Fallback';src:local('Arial');size-adjust:105%;ascent-override:90%;descent-override:22%;line-gap-override:0%}
 body{font-family:'Poppins','Poppins Fallback',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+
+/* === MOBILE REFINEMENTS === */
+html{-webkit-text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+.btn,.swipe-btn,.bottom-nav a,.navbar a{touch-action:manipulation}
+.navbar{padding-top:max(14px,env(safe-area-inset-top))}
+.bottom-nav{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.chat-messages,.matches-list{-webkit-overflow-scrolling:touch}
+.input-group input,.input-group select,.input-group textarea,.chat-input input{font-size:16px}
+@media(max-width:380px){
+  .hero h1{font-size:34px}
+  .hero p{font-size:15px}
+  .hero-stats{gap:16px}
+  .hero-stats .stat .num{font-size:22px}
+  .btn{padding:12px 20px;font-size:15px}
+  .swipe-container{margin:64px 8px 96px}
+  .swipe-actions{bottom:80px;gap:12px}
+  .swipe-btn{width:56px;height:56px;font-size:22px}
+  .navbar .logo{font-size:22px}
+  .chat-msg{max-width:85%}
+  .profile-header img{width:100px;height:100px}
+  .matches-list,.profile-container{padding:0 12px}
+}
+@media(min-width:769px) and (max-width:1024px){
+  .features{grid-template-columns:repeat(2,1fr)}
+  .swipe-container{max-width:380px}
+}
