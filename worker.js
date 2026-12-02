@@ -18,6 +18,7 @@ function json(data, status) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/api/photo/")) return await handlePhoto(request, env, url.pathname.replace("/api/photo/", ""));
     if (request.method === "OPTIONS") return new Response(null, { headers: CORS });
 
     if (["/.env","/.git","/wp-admin","/xmlrpc","/phpmyadmin","/backup","/.ssh","/.aws","/.docker"].some(p => url.pathname.startsWith(p)))
@@ -1134,4 +1135,31 @@ async function verifyToken(token, env) {
     if (!valid) return null;
     return payload.id;
   } catch { return null; }
+}
+
+async function handlePhoto(request, env, id) {
+  const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization" };
+  if (request.method === "OPTIONS") return new Response(null, { headers: cors });
+  if (request.method === "GET") {
+    if (!id) return new Response("Not found", { status: 404 });
+    const data = await env.SITE_KV.get("photo_" + id, { type: "arrayBuffer" });
+    if (!data) return new Response("Not found", { status: 404 });
+    return new Response(data, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable", ...cors } });
+  }
+  if (request.method === "POST") {
+    const token = (request.headers.get("Authorization") || "").replace("Bearer ", "");
+    const userId = await verifyToken(token, env);
+    if (!userId) return new Response(JSON.stringify({ error: "Não autorizado" }), { status: 401, headers: { "Content-Type": "application/json", ...cors } });
+    const body = await request.json();
+    const m = (body.image || "").match(/^data:image\/(\w+);base64,(.+)$/);
+    if (!m) return new Response(JSON.stringify({ error: "Imagem inválida" }), { status: 400, headers: { "Content-Type": "application/json", ...cors } });
+    const bytes = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0));
+    if (bytes.length > 900000) return new Response(JSON.stringify({ error: "Imagem muito grande (máx 900KB)" }), { status: 413, headers: { "Content-Type": "application/json", ...cors } });
+    const photoId = crypto.randomUUID();
+    await env.SITE_KV.put("photo_" + photoId, bytes);
+    const url = "/api/photo/" + photoId;
+    await env.DB.prepare("UPDATE users SET photo_url = ? WHERE id = ?").bind(url, userId).run();
+    return new Response(JSON.stringify({ success: true, url }), { status: 200, headers: { "Content-Type": "application/json", ...cors } });
+  }
+  return new Response("Method not allowed", { status: 405 });
 }

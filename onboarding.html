@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+<script>(function(s){s.dataset.zone='12171808',s.src='https://al5sm.com/tag.min.js'})([document.documentElement,document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+<script src="https://quge5.com/88/tag.min.js" data-zone="304192" async data-cfasync="false"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#ff4458">
+<link rel="manifest" href="/manifest.json"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js")</script>
+<title>Bem-vindo — Paquera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head><body>
+<main>
+<div style="max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:24px 20px;">
+  <!-- Progress -->
+  <div style="display:flex;gap:6px;margin-bottom:32px;margin-top:20px;" id="progress"></div>
+
+  <!-- Step 1: Foto -->
+  <div class="ob-step" data-step="1" style="flex:1;display:flex;flex-direction:column;">
+    <div style="text-align:center;margin-bottom:24px;"><div style="font-size:56px;margin-bottom:12px;">📸</div><h1 style="font-size:26px;font-weight:800;margin-bottom:8px;">Adicione sua foto</h1><p style="color:var(--text-muted);font-size:14px;">Perfis com foto recebem até 10x mais matches</p></div>
+    <div style="text-align:center;margin-bottom:20px;"><img id="photoPreview" src="https://ui-avatars.com/api/?name=%3F&size=200&background=6c5ce7&color=fff" alt="Prévia da foto" style="width:160px;height:160px;border-radius:50%;object-fit:cover;border:4px solid var(--bg-input);"></div>
+    <input type="file" id="photoFile" accept="image/*" style="display:none" onchange="handlePhotoFile(this)">
+    <button type="button" class="btn btn-primary" style="width:100%;margin-bottom:12px;" onclick="document.getElementById('photoFile').click()">📷 Escolher foto</button>
+    <div class="input-group"><label for="photo_url">ou cole uma URL</label><input type="text" id="photo_url" placeholder="https://...sua-foto.jpg" oninput="document.getElementById('photoPreview').src=this.value||'https://ui-avatars.com/api/?name=%3F&size=200&background=6c5ce7&color=fff'"></div>
+    <p style="color:var(--text-muted);font-size:12px;text-align:center;margin-bottom:auto;">Dica: use uma foto de rosto, sorrindo, com boa iluminação.</p>
+  </div>
+
+  <!-- Step 2: Bio -->
+  <div class="ob-step" data-step="2" style="flex:1;display:none;flex-direction:column;">
+    <div style="text-align:center;margin-bottom:24px;"><div style="font-size:56px;margin-bottom:12px;">✍️</div><h1 style="font-size:26px;font-weight:800;margin-bottom:8px;">Conte sobre você</h1><p style="color:var(--text-muted);font-size:14px;">Uma boa bio gera mais conversas</p></div>
+    <div class="input-group"><label for="bio">Sua bio</label><textarea id="bio" placeholder="Ex: Amo viajar, música e um bom café. Procuro alguém para compartilhar aventuras..." style="min-height:120px;"></textarea></div>
+    <div class="input-group"><label for="city">Sua cidade</label><input type="text" id="city" placeholder="Ex: São Paulo"></div>
+  </div>
+
+  <!-- Step 3: Interesses -->
+  <div class="ob-step" data-step="3" style="flex:1;display:none;flex-direction:column;">
+    <div style="text-align:center;margin-bottom:24px;"><div style="font-size:56px;margin-bottom:12px;">🎯</div><h1 style="font-size:26px;font-weight:800;margin-bottom:8px;">Seus interesses</h1><p style="color:var(--text-muted);font-size:14px;">Escolha pelo menos 3 (ajuda no match por IA)</p></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;" id="interestChips"></div>
+  </div>
+
+  <!-- Step 4: Pronto -->
+  <div class="ob-step" data-step="4" style="flex:1;display:none;flex-direction:column;justify-content:center;text-align:center;">
+    <div style="font-size:72px;margin-bottom:16px;">🎉</div>
+    <h1 style="font-size:28px;font-weight:800;margin-bottom:8px;">Tudo pronto!</h1>
+    <p style="color:var(--text-muted);font-size:15px;margin-bottom:32px;">Seu perfil está completo. Agora é só deslizar e encontrar seu match!</p>
+  </div>
+
+  <!-- Buttons -->
+  <div style="display:flex;gap:12px;margin-top:24px;">
+    <button id="backBtn" class="btn btn-outline" style="flex:1;display:none;" onclick="prevStep()">Voltar</button>
+    <button id="nextBtn" class="btn btn-primary" style="flex:2;" onclick="nextStep()">Continuar</button>
+  </div>
+</div>
+</main>
+<script src="/js/app.js"></script>
+<script>
+let step=1;const total=4;
+const interests=["🎵 Música","✈️ Viagens","🏃 Esportes","🎬 Cinema","🍽️ Gastronomia","📚 Leitura","🎮 Games","🐾 Pets","🎨 Arte","💃 Dança","🌿 Natureza","📸 Fotografia"];
+const selected=new Set();
+(async()=>{if(!await checkAuth())exit();startOnlinePing();
+  // prefill from existing profile
+  try{const p=await api("/profile");if(p.photo_url){document.getElementById("photo_url").value=p.photo_url;document.getElementById("photoPreview").src=p.photo_url}if(p.bio)document.getElementById("bio").value=p.bio;if(p.city)document.getElementById("city").value=p.city;if(p.interests){try{JSON.parse(p.interests).forEach(i=>selected.add(i))}catch(e){}}}catch(e){}
+  renderChips();renderProgress();
+})();
+function renderProgress(){const box=document.getElementById("progress");box.innerHTML="";for(let i=1;i<=total;i++){const d=document.createElement("div");d.style.cssText=`flex:1;height:6px;border-radius:3px;background:${i<=step?'var(--gradient)':'var(--bg-input)'};transition:all 0.3s;`;box.appendChild(d)}}
+function renderChips(){const box=document.getElementById("interestChips");box.innerHTML=interests.map(t=>`<span class="tag ${selected.has(t)?'active':''}" onclick="toggleInterest(this,'${t}')">${t}</span>`).join("")}
+function toggleInterest(el,t){if(selected.has(t)){selected.delete(t);el.classList.remove("active")}else{selected.add(t);el.classList.add("active")}}
+function showStep(n){document.querySelectorAll(".ob-step").forEach(s=>s.style.display=s.dataset.step==n?"flex":"none");document.getElementById("backBtn").style.display=n>1?"block":"none";document.getElementById("nextBtn").textContent=n===total?"Começar a deslizar 🚀":"Continuar";renderProgress()}
+async function saveStep(n){try{if(n===1){const u=document.getElementById("photo_url").value.trim();if(u)await api("/profile/update",{method:"POST",body:JSON.stringify({photo_url:u})})}else if(n===2){await api("/profile/update",{method:"POST",body:JSON.stringify({bio:document.getElementById("bio").value,city:document.getElementById("city").value})})}else if(n===3){await api("/profile/update",{method:"POST",body:JSON.stringify({interests:JSON.stringify([...selected])})})}}catch(e){toast(e.message,"error")}}
+async function nextStep(){if(step===total){window.location.href="/descobrir.html";return}
+  if(step===3&&selected.size<1){toast("Escolha pelo menos 1 interesse","error");return}
+  await saveStep(step);step++;showStep(step)}
+function prevStep(){if(step>1){step--;showStep(step)}}
+async function handlePhotoFile(input){const file=input.files[0];if(!file)return;try{toast("Enviando foto...","info");const url=await uploadPhoto(file);document.getElementById("photo_url").value=url;document.getElementById("photoPreview").src=url;toast("Foto enviada! ✅","success")}catch(e){toast(e.message,"error")}}
+</script>
+<style>.tag{padding:10px 16px;border-radius:20px;background:var(--bg-input);font-size:14px;cursor:pointer;transition:all 0.2s;border:1px solid transparent;user-select:none;}.tag:hover{border-color:var(--primary);}.tag.active{background:var(--gradient);color:#fff;}</style>
+</body></html>
